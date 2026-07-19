@@ -1,20 +1,21 @@
 import os
 import gradio as gr
-from huggingface_hub import InferenceClient
+from groq import Groq
 from ddgs import DDGS
 
 # ---------------------------------------------------------------------------
-# LLM setup
+# LLM setup — Groq (free tier, very fast, hosts open models like Llama)
 # ---------------------------------------------------------------------------
-# Needs HF_TOKEN set as an environment variable (Render: Environment tab).
-client = InferenceClient(
-    model="Qwen/Qwen2.5-72B-Instruct",
-    token=os.environ.get("HF_TOKEN"),
-)
+# Needs GROQ_API_KEY set as an environment variable (Render: Environment tab).
+# Get a free key at https://console.groq.com/keys
+client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+
+MODEL = "llama-3.3-70b-versatile"  # check console.groq.com/docs/models for current options
 
 
 def call_llm(system_prompt: str, user_prompt: str) -> str:
-    response = client.chat_completion(
+    response = client.chat.completions.create(
+        model=MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
